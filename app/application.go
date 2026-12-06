@@ -129,7 +129,7 @@ func (t *TerminalMainApp) mouseEvent(ev *tcell.EventMouse) tcell.Event {
 	x, y := ev.Position()
 	_, h := t.screen.Size()
 	if y != h-1 {
-		return nil
+		return ev
 	}
 	return t.footerClick(x)
 }

@@ -29,6 +29,7 @@ type ProfileScreen struct {
 	detail     *NoteScreen
 	config     config.Configuration
 	showcw     bool
+	top        int
 }
 
 func NewProfileScreen(cfg config.Configuration, client layer.Client, detail *NoteScreen) *ProfileScreen {
@@ -115,6 +116,15 @@ func (ps *ProfileScreen) WindowChangedScene(screen tcell.Screen, ctx app.Applica
 }
 
 func (ps *ProfileScreen) DoScene(screen tcell.Screen, event tcell.Event, ctx app.ApplicationContext) {
+	if ev, ok := event.(*tcell.EventMouse); ok {
+		_, y := ev.Position()
+		ps.lock.Lock()
+		open := ps.notes.Click(y - ps.top)
+		ps.lock.Unlock()
+		if open {
+			event = tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)
+		}
+	}
 	if ev, ok := event.(*tcell.EventKey); ok {
 		ps.notice = ""
 		switch keyName(ev) {
@@ -181,6 +191,7 @@ func (ps *ProfileScreen) drawProfile(screen tcell.Screen, ctx app.ApplicationCon
 	if ps.loaded {
 		y = component.DrawProfileHeader(0, 0, ps.profile, screen, textStyle)
 	}
+	ps.top = y
 
 	for i, note := range ps.notes.GetCurruntPage() {
 		height := ps.notes.Height(note)

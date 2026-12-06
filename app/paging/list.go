@@ -111,3 +111,19 @@ func (l *PagedList[T]) Selected() (T, bool) {
 	}
 	return page[l.Cursor], true
 }
+
+func (l *PagedList[T]) Click(y int) bool {
+	top := 0
+	for i, item := range l.GetCurruntPage() {
+		h := l.Height(item)
+		if y >= top && y < top+h {
+			if i == l.Cursor {
+				return true
+			}
+			l.Cursor = i
+			return false
+		}
+		top += h
+	}
+	return false
+}

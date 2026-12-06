@@ -125,6 +125,15 @@ func (ts *TimelineScreen) switchTimeline(tl CurruntTL) {
 }
 
 func (ts *TimelineScreen) DoScene(screen tcell.Screen, event tcell.Event, ctx app.ApplicationContext) {
+	if ev, ok := event.(*tcell.EventMouse); ok {
+		_, y := ev.Position()
+		ts.timelinelock.Lock()
+		open := ts.Timelines.Click(y - 0)
+		ts.timelinelock.Unlock()
+		if open {
+			event = tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)
+		}
+	}
 	if ev, ok := event.(*tcell.EventKey); ok {
 		ts.notice = ""
 		switch keyName(ev) {

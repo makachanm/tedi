@@ -64,6 +64,15 @@ func (ns *NotificationScreen) WindowChangedScene(screen tcell.Screen, ctx app.Ap
 }
 
 func (ns *NotificationScreen) DoScene(screen tcell.Screen, event tcell.Event, ctx app.ApplicationContext) {
+	if ev, ok := event.(*tcell.EventMouse); ok {
+		_, y := ev.Position()
+		ns.notilock.Lock()
+		open := ns.Notifications.Click(y - 0)
+		ns.notilock.Unlock()
+		if open {
+			event = tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)
+		}
+	}
 	if ev, ok := event.(*tcell.EventKey); ok {
 		switch keyName(ev) {
 		case "C-c":
