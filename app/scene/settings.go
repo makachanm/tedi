@@ -67,6 +67,7 @@ func RunSettings(cfg config.Configuration, path string, message string) (config.
 	}
 	defer screen.Fini()
 	screen.SetStyle(settingsNormal)
+	screen.EnableMouse(tcell.MouseButtonEvents)
 
 	v := &settingsView{cfg: cfg, saved: cfg, path: path, message: message}
 	for {
@@ -77,6 +78,13 @@ func RunSettings(cfg config.Configuration, path string, message string) (config.
 		case *tcell.EventKey:
 			if action, done := v.handleKey(ev); done {
 				return v.cfg, action, nil
+			}
+		case *tcell.EventMouse:
+			if ev.Buttons()&tcell.WheelUp != 0 {
+				v.handleKey(tcell.NewEventKey(tcell.KeyUp, 0, tcell.ModNone))
+			}
+			if ev.Buttons()&tcell.WheelDown != 0 {
+				v.handleKey(tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone))
 			}
 		}
 	}

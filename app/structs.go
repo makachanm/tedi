@@ -13,6 +13,7 @@ type ApplicationContext interface {
 	Forward(scene string, restore func())
 	Back()
 	Replace(scene string)
+	Root(scene string)
 	DrawFooterbar(content string)
 	GetCurruntScene() string
 }

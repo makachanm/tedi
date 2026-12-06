@@ -46,6 +46,13 @@ func (m *MainAppContexts) Back() {
 	m.transision_signal <- entry.scene
 }
 
+func (m *MainAppContexts) Root(scene string) {
+	m.history.lock.Lock()
+	m.history.entries = nil
+	m.history.lock.Unlock()
+	m.transision_signal <- scene
+}
+
 func (m *MainAppContexts) Replace(scene string) {
 	m.transision_signal <- scene
 }

@@ -66,13 +66,13 @@ func (ms *MenuScreen) run(item menuItem, ctx app.ApplicationContext) {
 	switch item {
 	case menuHome:
 		ms.timeline.switchTimeline(CURRUNTTL_HOME)
-		ctx.Back()
+		ctx.Root("main")
 	case menuLocal:
 		ms.timeline.switchTimeline(CURRUNTTL_LOCAL)
-		ctx.Back()
+		ctx.Root("main")
 	case menuGlobal:
 		ms.timeline.switchTimeline(CURRUNTTL_GLOBAL)
-		ctx.Back()
+		ctx.Root("main")
 	case menuWrite:
 		ms.compose.open(nil)
 		ctx.Replace("compose")

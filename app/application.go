@@ -3,9 +3,11 @@ package app
 import (
 	"fmt"
 	"os"
+	"strings"
 	utils "tedi/utils"
 
 	"github.com/gdamore/tcell/v2"
+	"github.com/mattn/go-runewidth"
 )
 
 type TerminalMainApp struct {
@@ -13,6 +15,8 @@ type TerminalMainApp struct {
 	scenes        map[string]ApplicationScene
 	currunt_scene string
 	appctx        *MainAppContexts
+	footer        string
+	pressed       bool
 
 	termination_signal chan int
 	transision_signal  chan string
@@ -44,6 +48,7 @@ func (t *TerminalMainApp) InitTerminalScreen() error {
 	}
 
 	t.screen.SetStyle(utils.TextStyle())
+	t.screen.EnableMouse(tcell.MouseButtonEvents)
 
 	return nil
 }
@@ -55,6 +60,7 @@ func (t *TerminalMainApp) RegisterScene(name string, scene ApplicationScene) {
 // TODO: add global event handling
 func (t *TerminalMainApp) DrawStatusBar(input string) {
 	_, h := t.screen.Size()
+	t.footer = input
 	utils.FillLine(t.screen, h-1, input, utils.BarStyle())
 }
 
@@ -93,9 +99,76 @@ func (t *TerminalMainApp) Mainloop() {
 			t.screen.Sync()
 		}
 
+		if ev, ok := event.(*tcell.EventMouse); ok {
+			event = t.mouseEvent(ev)
+			if event == nil {
+				continue
+			}
+		}
+
 		t.scenes[t.currunt_scene].DoScene(t.screen, event, t.appctx)
 		t.screen.Show()
 	}
+}
+
+func (t *TerminalMainApp) mouseEvent(ev *tcell.EventMouse) tcell.Event {
+	buttons := ev.Buttons()
+	if buttons&tcell.WheelUp != 0 {
+		return tcell.NewEventKey(tcell.KeyUp, 0, tcell.ModNone)
+	}
+	if buttons&tcell.WheelDown != 0 {
+		return tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone)
+	}
+
+	click := buttons&tcell.Button1 != 0 && !t.pressed
+	t.pressed = buttons&tcell.Button1 != 0
+	if !click {
+		return nil
+	}
+
+	x, y := ev.Position()
+	_, h := t.screen.Size()
+	if y != h-1 {
+		return nil
+	}
+	return t.footerClick(x)
+}
+
+func (t *TerminalMainApp) footerClick(x int) tcell.Event {
+	info, keys, found := strings.Cut(t.footer, " | ")
+	if !found {
+		return nil
+	}
+	if x < runewidth.StringWidth(info) {
+		if t.currunt_scene != "menu" && t.currunt_scene != "compose" {
+			t.appctx.Forward("menu", nil)
+		}
+		return nil
+	}
+
+	if i := strings.LastIndex(keys, " | "); i >= 0 {
+		keys = keys[i+3:]
+	}
+	col := runewidth.StringWidth(t.footer) - runewidth.StringWidth(keys)
+	for _, button := range strings.Split(keys, "  ") {
+		w := runewidth.StringWidth(button)
+		if x >= col && x < col+w {
+			return footerKey(button)
+		}
+		col += w + 2
+	}
+	return nil
+}
+
+func footerKey(button string) tcell.Event {
+	name, _, _ := strings.Cut(strings.TrimPrefix(button, "["), "]")
+	if name == "Esc" {
+		return tcell.NewEventKey(tcell.KeyEscape, 0, tcell.ModNone)
+	}
+	if len(name) == 1 {
+		return tcell.NewEventKey(tcell.KeyRune, rune(strings.ToLower(name)[0]), tcell.ModNone)
+	}
+	return nil
 }
 
 type MainAppContexts struct {

@@ -214,7 +214,7 @@ func (ts *TimelineScreen) drawNotes(screen tcell.Screen, ctx app.ApplicationCont
 	}
 
 	page, total := ts.Timelines.GetCurruntPagePointer()+1, ts.Timelines.GetTotalPage()+1
-	info := fmt.Sprintf("%s Page %d/%d", curruntTimeline(ts.currunt_tl), page, total)
+	info := fmt.Sprintf("%s %d/%d", curruntTimeline(ts.currunt_tl), page, total)
 	if ts.notice != "" {
 		info += " | " + ts.notice
 	}

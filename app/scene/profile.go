@@ -189,7 +189,7 @@ func (ps *ProfileScreen) drawProfile(screen tcell.Screen, ctx app.ApplicationCon
 	}
 
 	page, total := ps.notes.GetCurruntPagePointer()+1, ps.notes.GetTotalPage()+1
-	info := fmt.Sprintf("Profile Page %d/%d", page, total)
+	info := fmt.Sprintf("Profile %d/%d", page, total)
 	if ps.notice != "" {
 		info += " | " + ps.notice
 	}
