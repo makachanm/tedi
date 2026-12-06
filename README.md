@@ -5,7 +5,7 @@ TUI-based Mastodon/Misskey client written in Go.
 ```
 curl -fsSL https://raw.githubusercontent.com/makachanm/tedi/main/install.sh | sh
 ```
-`.deb`, `.rpm` and tarballs for amd64/arm64 are on the [latest release](https://github.com/makachanm/tedi/releases/tag/latest), rebuilt on every push to main.
+`.deb`, `.rpm` and tarballs for amd64/arm64 are on the [latest release](https://github.com/makachanm/tedi/releases/tag/latest).
 
 To build from source:
 ```
